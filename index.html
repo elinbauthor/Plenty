@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Plenty">
+<meta name="theme-color" content="#0b1433">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-180.png">
+<title>Plenty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1433;--card:#131e48;--line:#25336b;--ink:#eef1fb;--dim:#a9b3d6;--blue:#3b4fd8;--teal:#4fc1c6;--sun:#f7e463;--red:#e8452c}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+body{padding:env(safe-area-inset-top) 0 calc(76px + env(safe-area-inset-bottom))}
+h1,h2,h3,.big{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.05;margin:0}
+h2{font-size:22px;margin:28px 0 12px}
+main{max-width:640px;margin:0 auto;padding:0 16px}
+button,input,select{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.dim{color:var(--dim)}.pos{color:var(--teal)}.neg{color:var(--red)}
+.card{background:var(--card);border-radius:18px;padding:16px}
+.btn{background:var(--sun);color:#0b1433;border:0;border-radius:12px;font-weight:700;min-height:52px;padding:0 18px;cursor:pointer;width:100%}
+.btn2{background:none;border:1px solid var(--line);color:var(--ink);border-radius:12px;min-height:48px;padding:0 16px;cursor:pointer;width:100%}
+input{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:48px;width:100%}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:start;padding:8px 4px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-weight:500;font-size:13px}
+.n{text-align:end;font-variant-numeric:tabular-nums}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:baseline;padding:14px 0 4px}
+.top h1{font-size:20px}
+.hero{padding:10px 0 6px}
+.hero .lbl{color:var(--dim);font-size:15px}
+.hero .big{font-size:clamp(64px,22vw,104px);font-weight:800;color:var(--sun);letter-spacing:-.02em;margin:4px 0 8px}
+.hero .big.neg{color:var(--red)}
+.facts{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:var(--dim)}
+.facts b{color:var(--ink)}
+.track{height:12px;background:var(--card);border-radius:6px;overflow:hidden;margin:16px 0 4px;position:relative}
+.track i{display:block;height:100%;background:var(--blue)}
+.track u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--sun)}
+.cheer{margin-top:16px;border-radius:18px;padding:16px;background:linear-gradient(135deg,#1d6f74,#3b4fd8);display:grid;gap:4px}
+.cheer .big{font-size:36px;font-weight:800;color:var(--sun)}
+.cheer p{margin:0}
+.fresh{margin-top:16px;border-radius:18px;padding:14px 16px;border:1px dashed var(--line);color:var(--dim)}
+</style>
+<main>
+<div class="top"><h1>Plenty</h1><span class="dim" id="wkLbl" style="font-size:14px"></span></div>
+
+<!-- WEEK -->
+<section id="v-week">
+  <div class="hero">
+    <div class="lbl" id="leftLbl">Left this week</div>
+    <div class="big" id="left">€646</div>
+    <div class="facts"><span>Allowance <b id="fAllow"></b></span><span>Rolled in <b id="fCarry"></b></span><span>Spent <b id="fSpent"></b></span></div>
+    <div class="track"><i id="bar"></i><u id="tick"></u></div>
+    <div class="facts" id="pace"></div>
+  </div>
+  <div id="cheer"></div>
+
+  <style>
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .chip{border:1px solid var(--line);background:none;border-radius:999px;padding:0 14px;min-height:44px;cursor:pointer;font-size:15px}
+  .chip[aria-pressed=true]{background:var(--sun);color:#0b1433;border-color:var(--sun);font-weight:700}
+  #amt{font-family:"Red Hat Display";font-weight:800;font-size:32px;text-align:center}
+  .row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:10px}
+  #msg{min-height:1.4em;font-size:14px;margin-top:8px;text-align:center}
+  </style>
+  <form class="card" id="f" style="margin-top:18px">
+    <input id="amt" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="€0.00" aria-label="Amount in euros" required>
+    <div class="chips" id="chips" role="group" aria-label="Category"></div>
+    <div class="row2">
+      <input id="dt" type="date" aria-label="Date" required>
+      <input id="note" type="text" maxlength="80" placeholder="Note (optional)" aria-label="Note">
+    </div>
+    <button class="btn" id="save" type="submit">Add spend</button>
+    <button class="btn2" id="cancelEdit" type="button" hidden style="margin-top:8px">Cancel edit</button>
+    <div id="msg" role="status"></div>
+  </form>
+
+  <style>
+  .cat{display:grid;grid-template-columns:8.5em minmax(0,1fr) 6.5em;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .cat .bar{height:8px;background:var(--card);border-radius:4px;overflow:hidden}
+  .cat .bar i{display:block;height:100%;background:var(--teal)}.cat .bar i.over{background:var(--red)}
+  .cat span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+  .entry{display:grid;grid-template-columns:4em minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+  .entry small{display:block;color:var(--dim)}
+  .entry button{background:none;border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;cursor:pointer;color:var(--dim)}
+  .entry .txt{cursor:pointer}
+  </style>
+  <h2>This week's spends</h2>
+  <div id="entries"></div>
+  <h2>By category</h2>
+  <p class="dim" style="margin:-6px 0 6px;font-size:13px">A guide, not a rule. Only the total counts.</p>
+  <div id="cats"></div>
+</section>
+
+<!-- HISTORY -->
+<section id="v-hist" hidden>
+  <h2>Week by week</h2>
+  <div id="streak"></div>
+  <table><thead><tr><th>Week</th><th class="n">Available</th><th class="n">Spent</th><th class="n">Rolled on</th></tr></thead><tbody id="weeks"></tbody></table>
+  <h2>Year so far</h2>
+  <table><thead><tr><th>Category</th><th class="n">Spent</th><th class="n">Guide</th></tr></thead><tbody id="ytd"></tbody></table>
+  <h2>All spends</h2>
+  <div id="all"></div>
+</section>
+
+<!-- PLAN & SETTINGS -->
+<style>
+.rule{border-left:4px solid var(--sun);background:var(--card);border-radius:8px;padding:12px 14px;margin-bottom:8px}
+.set{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.set label{display:grid;gap:4px;font-size:13px;color:var(--dim)}
+.stack{display:grid;gap:8px}
+</style>
+<section id="v-plan" hidden>
+  <h2>The plan</h2>
+  <div class="card stack">
+    <div><b>1st of the month:</b> <span id="pM"></span> into the Wise jar, €2,600 into Sabadell.</div>
+    <div><b>Every Monday:</b> <span id="pW"></span> from the jar to the card.</div>
+  </div>
+  <h2>Three rules</h2>
+  <div class="rule"><b>No top-ups.</b> Nothing comes in from the US mid-month. The jar is the limit.</div>
+  <div class="rule"><b>Overspending carries forward.</b> Next week starts lower. That's the deal.</div>
+  <div class="rule"><b>Treatments come out of the week.</b> Save up first, then spend what you saved.</div>
+
+  <h2>Backup</h2>
+  <div class="card stack">
+    <div id="lastExp" class="dim" style="font-size:14px"></div>
+    <button class="btn" id="exJson" type="button">Export backup (JSON)</button>
+    <button class="btn2" id="exCsv" type="button">Export for spreadsheet (CSV)</button>
+    <button class="btn2" id="imBtn" type="button">Restore from backup…</button>
+    <input id="imFile" type="file" accept="application/json,.json" hidden>
+    <div id="bmsg" class="dim" style="font-size:14px" role="status"></div>
+  </div>
+
+  <h2>Settings</h2>
+  <form id="sf" class="card">
+    <div class="set">
+      <label>Weekly (€)<input id="sW" type="number" step="1" min="1"></label>
+      <label>Monthly to jar (€)<input id="sM" type="number" step="1" min="1"></label>
+      <label>Jar float (€)<input id="sF" type="number" step="1" min="0"></label>
+      <label>Week 1 (a Monday)<input id="sS" type="date"></label>
+    </div>
+    <button class="btn" type="submit" style="margin-top:12px">Save settings</button>
+    <div id="smsg" class="dim" style="font-size:14px;margin-top:8px" role="status"></div>
+  </form>
+  <p class="dim" style="font-size:13px">Everything is stored on this phone only. Export a backup every Sunday.</p>
+</section>
+</main>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;background:#0e1840;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{color:var(--dim);text-decoration:none;text-align:center;padding:12px 0;min-height:60px;font-size:14px;display:grid;place-items:center}
+.tabs a[aria-current]{color:var(--sun);font-weight:700}
+</style>
+<nav class="tabs"><a href="#week">This week</a><a href="#history">History</a><a href="#plan">Plan & backup</a></nav>
+
+<script>
+{
+const KEY='plenty.v1';
+const CATS=[
+ {id:'groc',n:'Groceries',g:85},{id:'rest',n:'Restaurants',g:95},{id:'shop',n:'Shopping',g:90},
+ {id:'cosm',n:'Cosmetic & beauty',g:60},{id:'pets',n:'Pets',g:50},{id:'trans',n:'Transport & car',g:60},
+ {id:'pharm',n:'Pharmacy',g:45},{id:'fun',n:'Fun & padel',g:45},{id:'house',n:'House & gifts',g:40},{id:'other',n:'Cash & other',g:76}];
+const DEF={weekly:646,monthly:2800,float:650,start:'2027-01-04'};
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const eur=(v,d)=>(v<0?'−':'')+'€'+Math.abs(v).toLocaleString('en-GB',{minimumFractionDigits:d?2:0,maximumFractionDigits:d?2:0});
+const pd=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const fmtD=d=>d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const catName=id=>(CATS.find(c=>c.id===id)||{n:'Other'}).n;
+
+let st;
+function load(){try{st=JSON.parse(localStorage.getItem(KEY))||{}}catch(_){st={}}
+  st.settings={...DEF,...(st.settings||{})};st.spends=Array.isArray(st.spends)?st.spends:[];}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(st));return true}catch(_){return false}}
+load();
+const S=()=>st.settings;
+const wk=d=>Math.max(1,Math.floor(Math.round((d-pd(S().start))/864e5)/7)+1);
+
+function calc(){
+  const t=today(),cur=wk(t),byW={};
+  for(const s of st.spends){const w=wk(pd(s.date));byW[w]=(byW[w]||0)+s.amt}
+  const maxW=Math.max(cur,...Object.keys(byW).map(Number));
+  let bal=0;const rows=[];
+  for(let w=1;w<=maxW;w++){const avail=bal+S().weekly,sp=byW[w]||0;rows.push({w,avail,sp,end:avail-sp});bal=avail-sp}
+  return{t,cur,rows,now:rows[cur-1]};
+}
+
+function cheer(saved,started){
+  if(!started)return'';
+  if(saved<=0)return'';
+  const lines=saved>=1000?['Look at you!','€1,000+ saved by just living well. That\'s a whole treatment, earned.']:
+    saved>=500?['Whoo hoo, you rock!','Half a thousand, saved from your own weeks.']:
+    saved>=250?['Whoo hoo!','That pile is growing. Keep going.']:
+    saved>=100?['Yes! You rock!','Three digits saved. That\'s real.']:
+    ['Nice!','You came in under. It all adds up.'];
+  return`<div class="cheer"><span>Savings so far 🎉</span><span class="big">${eur(saved)}</span><p><b>${lines[0]}</b> ${lines[1]}</p></div>`;
+}
+function streakOf(rows,cur){let n=0;for(let i=cur-2;i>=0;i--){if(rows[i].sp<=S().weekly)n++;else break}return n}
+
+function render(){
+  const {t,cur,rows,now}=calc();
+  const ws=addD(pd(S().start),(cur-1)*7),we=addD(ws,6),started=t>=pd(S().start);
+  $('wkLbl').textContent=started?`Week ${cur} · ${fmtD(ws)}–${fmtD(we)}`:`Starts Mon ${fmtD(pd(S().start))}`;
+  $('leftLbl').textContent=started?'Left this week':'Your first week';
+  $('left').textContent=eur(now.end);$('left').classList.toggle('neg',now.end<0);
+  $('fAllow').textContent=eur(S().weekly);
+  const carry=now.avail-S().weekly;$('fCarry').textContent=eur(carry);$('fCarry').className=carry<0?'neg':carry>0?'pos':'';
+  $('fSpent').textContent=eur(now.sp,1);
+  const daysLeft=started?Math.max(1,Math.round((we-t)/864e5)+1):7;
+  $('pace').innerHTML=now.end>0?`<span>≈ <b>${eur(now.end/daysLeft)}</b> a day for ${daysLeft} day${daysLeft>1?'s':''}</span>`:`<span class="neg"><b>Over by ${eur(-now.end,1)}</b>. Next week starts that much lower.</span>`;
+  $('bar').style.width=Math.min(100,now.avail>0?now.sp/now.avail*100:100)+'%';
+  $('tick').style.left=(started?Math.min(100,(Math.round((t-ws)/864e5)+.5)/7*100):0)+'%';
+  $('cheer').innerHTML=carry>0?cheer(carry,started):(started&&carry<0?`<div class="fresh">Starting this week ${eur(-carry)} behind. One steady week fixes it. You've got this.</div>`:'');
+  const thisW=st.spends.filter(s=>wk(pd(s.date))===cur).sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts);
+  $('entries').innerHTML=thisW.length?thisW.map(entryHTML).join(''):'<p class="dim">Nothing logged this week yet.</p>';
+  const bc={};thisW.forEach(s=>bc[s.cat]=(bc[s.cat]||0)+s.amt);
+  $('cats').innerHTML=CATS.map(c=>{const v=bc[c.id]||0;return`<div class="cat"><span>${c.n}</span><span class="bar"><i class="${v>c.g?'over':''}" style="width:${Math.min(100,v/c.g*100)}%"></i></span><span>${eur(v)} / ${eur(c.g)}</span></div>`}).join('');
+  // history
+  const st2=streakOf(rows,cur);
+  $('streak').innerHTML=st2>=2?`<div class="cheer" style="margin-bottom:12px"><span class="big">${st2} weeks</span><p><b>in a row within your allowance.</b> That's a habit forming.</p></div>`:'';
+  $('weeks').innerHTML=rows.slice(0,Math.max(cur,rows.length)).reverse().map(r=>{const a=addD(pd(S().start),(r.w-1)*7);return`<tr><td>${r.w}${r.w===cur?' · now':''}<br><span class="dim" style="font-size:13px">${fmtD(a)}</span></td><td class="n">${eur(r.avail)}</td><td class="n">${eur(r.sp)}</td><td class="n ${r.end<0?'neg':'pos'}">${eur(r.end)}</td></tr>`}).join('');
+  const yc={};st.spends.forEach(s=>yc[s.cat]=(yc[s.cat]||0)+s.amt);
+  $('ytd').innerHTML=CATS.map(c=>{const v=yc[c.id]||0,g=c.g*rows.length;return`<tr><td>${c.n}</td><td class="n ${v>g?'neg':''}">${eur(v)}</td><td class="n">${eur(g)}</td></tr>`}).join('');
+  $('all').innerHTML=st.spends.length?st.spends.slice().sort((a,b)=>b.date.localeCompare(a.date)||b.ts-a.ts).slice(0,400).map(entryHTML).join(''):'<p class="dim">No spends yet.</p>';
+  // plan
+  $('pM').textContent=eur(S().monthly);$('pW').textContent=eur(S().weekly);
+  const le=st.lastExport?Math.floor((today()-pd(st.lastExport))/864e5):null;
+  $('lastExp').innerHTML=le===null?'No backup yet.':`Last backup ${le===0?'today':le===1?'yesterday':le+' days ago'}.${le>7?' <b class="neg">Time for a fresh one.</b>':''}`;
+  $('sW').value=S().weekly;$('sM').value=S().monthly;$('sF').value=S().float;$('sS').value=S().start;
+}
+function entryHTML(s){return`<div class="entry"><span class="dim">${fmtD(pd(s.date))}</span><span class="txt" data-edit="${esc(s.id)}">${esc(catName(s.cat))}<small>${esc(s.note||'')}</small></span><b>${eur(s.amt,1)}</b><button data-del="${esc(s.id)}" aria-label="Delete">×</button></div>`}
+
+// chips
+let cat='groc',editing=null;
+function chips(){$('chips').innerHTML=CATS.map(c=>`<button type="button" class="chip" data-cat="${c.id}" aria-pressed="${c.id===cat}">${c.n}</button>`).join('')}
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;cat=b.dataset.cat;chips()});
+const msg=(t,bad)=>{$('msg').textContent=t;$('msg').className=bad?'neg':'pos'};
+function resetForm(){editing=null;$('amt').value='';$('note').value='';$('dt').value=iso(today());$('save').textContent='Add spend';$('cancelEdit').hidden=true}
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const amt=Math.round(parseFloat(String($('amt').value).replace(',','.'))*100)/100;
+  if(!(amt>0))return msg('Enter an amount above zero.',1);
+  const rec={id:editing||(Date.now().toString(36)+Math.random().toString(36).slice(2,6)),amt,cat,date:$('dt').value||iso(today()),note:$('note').value.trim().slice(0,80),ts:Date.now()};
+  if(editing){const i=st.spends.findIndex(s=>s.id===editing);if(i>=0)st.spends[i]=rec}else st.spends.push(rec);
+  if(!persist())return msg('Couldn\'t save on this phone. Export a backup now.',1);
+  msg(`${editing?'Updated':'Added'} ${eur(amt,1)} · ${catName(cat)}`);resetForm();render();
+});
+$('cancelEdit').addEventListener('click',()=>{resetForm();msg('')});
+document.addEventListener('click',e=>{
+  const ed=e.target.closest('[data-edit]');
+  if(ed){const s=st.spends.find(x=>x.id===ed.dataset.edit);if(!s)return;editing=s.id;cat=s.cat;chips();$('amt').value=s.amt;$('dt').value=s.date;$('note').value=s.note||'';$('save').textContent='Save changes';$('cancelEdit').hidden=false;location.hash='#week';$('f').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const b=e.target.closest('[data-del]');if(!b)return;
+  if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='Delete?';setTimeout(()=>{b.dataset.armed='';b.textContent='×'},3000);return}
+  st.spends=st.spends.filter(s=>s.id!==b.dataset.del);persist();render();
+});
+
+// settings
+$('sf').addEventListener('submit',e=>{e.preventDefault();
+  const n={weekly:+$('sW').value||DEF.weekly,monthly:+$('sM').value||DEF.monthly,float:+$('sF').value||0,start:$('sS').value||DEF.start};
+  if(pd(n.start).getDay()!==1){$('smsg').textContent='Week 1 has to start on a Monday.';return}
+  st.settings=n;persist();render();$('smsg').textContent='Saved.'});
+
+// backup
+async function deliver(name,text,type){
+  const file=new File([text],name,{type});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});return true}}catch(err){if(err&&err.name==='AbortError')return false}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);return true;
+}
+const stamp=()=>iso(today());
+$('exJson').addEventListener('click',async()=>{
+  const ok=await deliver(`plenty-backup-${stamp()}.json`,JSON.stringify({app:'Plenty',version:1,exported:new Date().toISOString(),settings:st.settings,spends:st.spends},null,1),'application/json');
+  if(ok){st.lastExport=stamp();persist();render();$('bmsg').textContent='Backup ready. Save it to Files or AirDrop it to your Mac.'}
+});
+$('exCsv').addEventListener('click',()=>{
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const rows=[['date','week','category','amount_eur','note'].join(',')].concat(st.spends.slice().sort((a,b)=>a.date.localeCompare(b.date)).map(s=>[s.date,wk(pd(s.date)),q(catName(s.cat)),s.amt.toFixed(2),q(s.note||'')].join(',')));
+  deliver(`plenty-${stamp()}.csv`,rows.join('\n'),'text/csv');
+});
+$('imBtn').addEventListener('click',()=>$('imFile').click());
+$('imFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{const d=JSON.parse(await f.text());if(!d||!Array.isArray(d.spends))throw 0;
+    const have=new Set(st.spends.map(s=>s.id));let added=0;
+    for(const s of d.spends){if(s&&typeof s.amt==='number'&&s.date&&s.id&&!have.has(s.id)){st.spends.push({id:String(s.id),amt:s.amt,cat:String(s.cat||'other'),date:String(s.date),note:String(s.note||''),ts:+s.ts||0});added++}}
+    persist();render();$('bmsg').textContent=`Restored ${added} spend${added===1?'':'s'} (duplicates skipped).`}
+  catch(_){$('bmsg').textContent='That file isn\'t a Plenty backup.'}
+  e.target.value='';
+});
+
+// routing
+function route(){const h=(location.hash||'#week').slice(1),v={week:'v-week',history:'v-hist',plan:'v-plan'}[h]||'v-week';
+  for(const id of['v-week','v-hist','v-plan'])$(id).hidden=id!==v;
+  document.querySelectorAll('.tabs a').forEach(a=>a.toggleAttribute('aria-current',({'#week':'v-week','#history':'v-hist','#plan':'v-plan'})[a.getAttribute('href')]===v));
+  scrollTo(0,0)}
+addEventListener('hashchange',route);
+let day=iso(today());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&iso(today())!==day){day=iso(today());if(!editing)$('dt').value=day;render()}});
+chips();resetForm();route();render();
+}
+</script>
+</body>
+</html>
